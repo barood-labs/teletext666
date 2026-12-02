@@ -20,7 +20,23 @@ export function about(lang: Lang): PageSource {
   ] };
 }
 export function graveyard(lang: Lang): PageSource {
-  const dead = ['Ceefax 1974-2012', 'GeoCities 1994-2009', 'Flash 1996-2020', 'Vine 2013-2017', 'Google Reader 2005-2013', 'Internet Explorer 1995-2022', 'Teletext 1974-????'];
+  // Generic, original dead-tech epitaphs — no real product, company or brand
+  // names (third-party marks stay off our own pages).
+  const dead = lang === 'ar' ? [
+    'الإضافة التي كانت تشغّل كل المواقع',
+    'قارئ الخلاصات الذي استخدمناه جميعاً',
+    'المتصفح الافتراضي القديم',
+    'قرية الصفحات الشخصية المجانية',
+    'مقاطع الفيديو ذات الست ثوانٍ',
+    'التيليتكست 1974-????',
+  ] : [
+    'the plug-in that ran every website',
+    'the RSS reader we all used',
+    'the old default browser',
+    'the free homepage village',
+    'six-second video loops',
+    'Teletext 1974-????',
+  ];
   return { num: 666, lang, title: lang === 'ar' ? 'المقبرة' : 'GRAVEYARD', lines: [
     lang === 'ar' ? '{r}مقبرة التقنيات الميتة' : '{r}THE GRAVEYARD OF DEAD WEB TECH', '',
     ...dead.map((d) => `{w}  + ${d}`), '',

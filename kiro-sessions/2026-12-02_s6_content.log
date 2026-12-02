@@ -1,0 +1,194 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] List repo files and package.json
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Inspect snapshot fixtures and BBC test usage
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] View ar fixtures and snapshot references
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find footer rows in snapshot fixtures
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect invalid fixtures and git state
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Find how snapshots were generated
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read an existing spec for format
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run baseline tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Baseline is green. Now let me verify I can reproduce the 200 snapshots with the current renderer before changing anything.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Check snapshot reproducibility
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] See regen error
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run regen as TS
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Reproducible. Now let me check all places referencing the old headings/footer.
+[tool] Find all old heading and footer references
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now I'll write the spec, then implement.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Now the code changes. First the graveyard:
+[tool] Replace in File
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+Now format.ts — widen the RTL conditions to include row 23:
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Regenerate 200 snapshots and diff
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Regenerate 200 snapshots and diff
+Exactly the intended diffs. Full suite now:
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All green. Cleaning up the temp script and printing the pages:
+[tool] Print page 666 both languages and test totals
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Show final change summary
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Done. Both changes are implemented, specified, and green.
+
+**Spec** — `.kiro/specs/content-polish/` (requirements.md in EARS, design.md, tasks.md, all tasks checked off).
+
+**1. De-branded pages**
+- Page 666 (`src/pages/static.ts`): the graveyard now lists generic original epitaphs — "the plug-in that ran every website", "the RSS reader we all used", "the old default browser", "the free homepage village", "six-second video loops" — plus the generic `Teletext 1974-????` tombstone and the "...but one of them climbed back out." ending. The AR list is natural MSA (الإضافة التي كانت تشغّل كل المواقع، قارئ الخلاصات الذي استخدمناه جميعاً، …) with the existing Arabic ending.
+- Page 200 (`src/pages/live.ts`): heading is now `WORLD NEWS` / `أخبار العالم`; the small "Source: BBC World" / "المصدر: BBC Arabic" attribution lines are untouched, as are all other pages' source lines.
+- Snapshots `en/200.txt` and `ar/200.txt` were regenerated through the real renderer (reproducible from the BBC fixtures at 12:00Z). The en diff is only the heading line; the ar diff is the heading plus the new footer. The deliberately invalid `ar/300.txt` (41-col row) and `ar/400.txt` (25 rows) contain no fastext row, so they are untouched and still fail validation in the same way.
+
+**2. RTL fastext**
+- `fastext('ar')` is now `فهرس 100 طقس 300 صلاة 400 تنبيه 888` — label then number, first item first, 35 visible columns.
+- `toText` right-aligns row 23 on Arabic pages (padding to 40); `toHtml` adds `dir="rtl"` to the last row for ar. English output is byte-identical: `fastext('en')`, the EN text padding, and EN HTML are all unchanged.
+
+**Tests** — new `test/content.test.ts` (6 tests): banned marks (Ceefax, GeoCities, Flash, Vine, Google, Internet Explorer, BBC, بي بي سي) absent from pages 100/101/666 in both languages; page 200 built from the BBC fixtures has a generic heading with BBC confined to the Source line and no بي بي سي anywhere; AR fastext starts with an Arabic letter, items in order 100/300/400/888 each preceded by its label, ≤ 40 cols; last HTML row has `dir="rtl"` only for ar; ar row 23 right-aligned, en footer byte-identical. The two stale heading assertions in `test/feeds.test.ts` were updated to the new headings.
+
+`npm test`: **63 tests, 63 pass, 0 fail** (was 57). `npm run check`: all pages fit 40x24. The page-666 output for both languages is shown above.
+[tool] Re-run tests and check README page table
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] View README page map
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`npm test` re-run: 63 tests, 63 pass, 0 fail. No page numbers were added or removed under `src/pages` (the PAGES map still holds 100, 101, 200, 300, 400, 666, 888), so the README page map already matches — the "BBC World / BBC Arabic RSS" note on the 200 row is the feed-source description in docs, not content rendered on a page, so it stays. The steering rules (40x24 grid, word-safe wrap, harakat zero-width, logical-order Arabic with Western digits) are all respected by the changes: layout stays in `grid.ts`, pages only supply `PageSource` lines.
+EXIT 0
+Wed Dec  2 10:19:56 MST 2026

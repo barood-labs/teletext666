@@ -52,7 +52,7 @@ export function header(page: Page, sub: number, now = new Date()): string {
   return `{w}${left}${' '.repeat(a)}{y}${mid}${' '.repeat(b)}{w}${t}`;
 }
 export function fastext(lang: Lang): string {
-  return lang === 'ar' ? '{r}100 فهرس {g}300 طقس {y}400 صلاة {c}888' : '{r}100 Index {g}300 Wthr {y}400 Pray {c}888 Alrt';
+  return lang === 'ar' ? '{r}فهرس 100 {g}طقس 300 {y}صلاة 400 {c}تنبيه 888' : '{r}100 Index {g}300 Wthr {y}400 Pray {c}888 Alrt';
 }
 export function rows(page: Page, sub: number, now?: Date): string[] {
   const body = [...page.subpages[sub]];

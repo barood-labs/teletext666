@@ -74,8 +74,8 @@ export async function news(lang: Lang, q: URLSearchParams): Promise<PageSource> 
       ? heads.map((h) => `{w}${h}`)
       : [lang === 'ar' ? '{g}لا توجد عناوين.' : '{g}No headlines.'];
     return lang === 'ar'
-      ? { num: 200, lang, title: 'الأخبار', lines: ['{y}أخبار بي بي سي', '', ...body, '', `{w}المصدر: ${source}`] }
-      : { num: 200, lang, title: 'NEWS', lines: ['{y}BBC WORLD NEWS', '', ...body, '', `{w}Source: ${source}`] };
+      ? { num: 200, lang, title: 'الأخبار', lines: ['{y}أخبار العالم', '', ...body, '', `{w}المصدر: ${source}`] }
+      : { num: 200, lang, title: 'NEWS', lines: ['{y}WORLD NEWS', '', ...body, '', `{w}Source: ${source}`] };
   } catch (e) {
     // R19: fetch failed with no cache -> OFF AIR naming the source
     offAirReason(lang, 200, e);

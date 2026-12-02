@@ -146,7 +146,7 @@ test('news page 200 renders compressed headlines from fixture (R7, R18)', async 
     const p = render(await news('en', new URLSearchParams()));
     assert.equal(p.num, 200);
     const text = p.subpages.flat().join('\n');
-    assert.ok(text.includes('BBC WORLD NEWS'), 'subtitle present');
+    assert.ok(text.includes('WORLD NEWS'), 'subtitle present');
     assert.ok(text.includes('5.8'), 'top number-headline promoted and kept');
     assert.ok(text.includes('Source: BBC World'), 'source attribution (R18)');
     fits(p);
@@ -154,7 +154,7 @@ test('news page 200 renders compressed headlines from fixture (R7, R18)', async 
     stubText(arabic);
     const ar = render(await news('ar', new URLSearchParams()));
     const at = ar.subpages.flat().join('\n');
-    assert.ok(at.includes('أخبار بي بي سي'));
+    assert.ok(at.includes('أخبار العالم'));
     assert.ok(at.includes('5.8'), 'Arabic keeps Western digit');
     assert.ok(at.includes('المصدر: BBC Arabic'), 'Arabic source attribution (R18)');
     fits(ar);

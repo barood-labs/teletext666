@@ -1,0 +1,20 @@
+# Tasks: content-polish
+- [x] 1. De-brand page 666 (R1-R3)
+  - [x] 1a. Rewrite EN graveyard list with generic original phrases, keep "Teletext 1974-????" and the climbed-back-out ending (R1, R2)
+  - [x] 1b. Write the AR list as natural MSA (not transliterations) with the existing AR ending (R1, R3)
+- [x] 2. Generic page 200 heading (R4, R5)
+  - [x] 2a. EN heading `WORLD NEWS`, AR heading `أخبار العالم`; keep the Source line and all other attribution lines (R4, R5)
+- [x] 3. RTL fastext bar (R8-R11)
+  - [x] 3a. `fastext('ar')` logical order label-then-number, first item first, ≤ 40 cols (R8)
+  - [x] 3b. `toHtml`: `dir="rtl"` on row 23 for ar (R9)
+  - [x] 3c. `toText`: right-align row 23 for ar (R10)
+  - [x] 3d. EN output byte-identical (R11)
+- [x] 4. Tests (R6, R7, R12-R14)
+  - [x] 4a. Banned-marks test over pages 100/101/666 EN+AR offline (R6, R12)
+  - [x] 4b. Page 200 from BBC fixtures: generic heading, BBC only in the Source line (R7, R12)
+  - [x] 4c. AR fastext order/label/width test + EN fastext byte check (R8, R13)
+  - [x] 4d. toHtml row-23 dir test, toText row-23 alignment test, EN unchanged (R9-R11, R14)
+- [x] 5. Fixtures + green suite
+  - [x] 5a. Update the two stale heading assertions in `test/feeds.test.ts`
+  - [x] 5b. Regenerate `en/200.txt` and `ar/200.txt` snapshots through the real renderer (ar/300, ar/400 stay invalid, untouched)
+  - [x] 5c. `npm test` and `npm run check` green

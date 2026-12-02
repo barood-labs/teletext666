@@ -3,7 +3,8 @@ import { COLS, COLOURS, rows, stripTags, visibleWidth, type Page } from './grid.
 export function toText(page: Page, now?: Date): string {
   return page.subpages.map((_, i) => rows(page, i, now).map((r, idx) => {
     const t = stripTags(r);
-    return page.rtl && idx > 0 && idx < 23 ? (t.trim() ? ' '.repeat(Math.max(0, COLS - visibleWidth(t))) + t : '') : t.trimEnd();
+    // RTL pages right-align every row below the header, fastext bar included.
+    return page.rtl && idx > 0 ? (t.trim() ? ' '.repeat(Math.max(0, COLS - visibleWidth(t))) + t : '') : t.trimEnd();
   }).join('\n')).join('\n\n' + '-'.repeat(COLS) + '\n\n') + '\n';
 }
 
@@ -38,7 +39,7 @@ export function toHtml(page: Page, now?: Date, base = '/'): string {
     ? `curl ${'$HOST'}/${page.num}`
     : `plain text: <a href="${b}${page.lang}/${page.num}.txt">${b}${page.lang}/${page.num}.txt</a> · SMS: <a href="${b}sms/${page.lang}/${page.num}.txt">sms/${page.lang}/${page.num}.txt</a>`;
   const subs = page.subpages.map((_, i) => `<pre class="screen${i ? ' hidden' : ''}" dir="ltr">${rows(page, i, now).map((r, idx) =>
-    `<div class="row"${page.rtl && idx > 0 && idx < 23 ? ' dir="rtl"' : ''}>${rowHtml(r) || '&nbsp;'}</div>`).join('')}</pre>`).join('');
+    `<div class="row"${page.rtl && idx > 0 ? ' dir="rtl"' : ''}>${rowHtml(r) || '&nbsp;'}</div>`).join('')}</pre>`).join('');
   return `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P${page.num} ${esc(page.title)} · TELETEXT 666</title><link rel="stylesheet" href="${base}static/crt.css"></head>
 <body data-page="${page.num}" data-lang="${page.lang}" data-subs="${page.subpages.length}" data-base="${base}"><main class="tv">${subs}
