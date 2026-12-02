@@ -7,6 +7,6 @@
   document.addEventListener('keydown', (e) => {
     if (!/^\d$/.test(e.key)) return;
     buf += e.key; c.textContent = 'P' + buf.padEnd(3, '-');
-    if (buf.length === 3) { const n = buf; buf = ''; location.href = (lang === 'ar' ? '/ar/' : '/') + n + location.search; }
+    if (buf.length === 3) { const n = buf; buf = ''; const base = b.dataset.base || '/'; location.href = base + (lang === 'ar' ? 'ar/' : '') + n + (base === '/' ? '' : '/') + location.search; }
   });
 })();

@@ -1,0 +1,51 @@
+P100 1/2       TELETEXT 666        12:00
+TELETEXT 666
+Risen from the grave. Tiny pages, vital
+info.
+
+200 News
+300 Weather
+400 Prayer times
+888 Earthquake alerts
+101 About this service
+666 ???
+
+500 reserved for future data
+507 reserved for future data
+514 reserved for future data
+521 reserved for future data
+528 reserved for future data
+535 reserved for future data
+542 reserved for future data
+549 reserved for future data
+556 reserved for future data
+563 reserved for future data
+570 reserved for future data
+100 Index 300 Wthr 400 Pray 888 Alrt
+
+----------------------------------------
+
+P100 2/2       TELETEXT 666        12:00
+577 reserved for future data
+584 reserved for future data
+591 reserved for future data
+
+Continue on page 2/2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+100 Index 300 Wthr 400 Pray 888 Alrt

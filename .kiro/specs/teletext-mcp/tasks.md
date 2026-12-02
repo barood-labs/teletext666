@@ -1,0 +1,29 @@
+# Tasks: teletext-mcp
+- [x] 1. Pure core — `src/mcp/core.ts`
+  - [x] 1a. `validateRequest(args)` → MISSING_FIELD / INVALID_PAGE / UNSUPPORTED_LANG, in order (R9–R11)
+  - [x] 1b. `splitSubpages(text)` on the blank-line + 40-dash separator (R7)
+  - [x] 1c. `validateGrid(subpages)` ≤ 24 rows, every row ≤ 40 visible cols via `visibleWidth`, reports subpage/row/measured size, never truncates (R14)
+  - [x] 1d. `readPage(dir, args, read)` → UNKNOWN_PAGE via `PAGES` map, SNAPSHOT_UNAVAILABLE, GRID_INVALID; success `{page, lang, title, subpages, text}` (R12–R13, R16)
+  - [x] 1e. `handleMessage(msg, ctx)` — initialize, notifications/initialized, ping, tools/list (exactly one tool `get_page`), tools/call, -32601; no process I/O (R2–R5)
+- [x] 2. Stdio server — `src/mcp/server.ts` (R1, R4, R6)
+  - [x] 2a. readline stdin, one JSON line per response on stdout, logs only to stderr
+  - [x] 2b. `--snapshots <dir>` > `TELETEXT_SNAPSHOTS` > `site` at repo root
+  - [x] 2c. unparseable line → `-32700` with id null
+- [x] 3. Fixtures — `test/fixtures/snapshots/` (R7, R14)
+  - [x] 3a. `en/200.txt`, `ar/200.txt` — News pages rendered by the real `render` + `toText` from the existing BBC fixtures
+  - [x] 3b. `en/100.txt` Index, `en/888.txt` OFF AIR
+  - [x] 3c. `en/300.txt` boundary: one row exactly 40 visible columns with Arabic harakat and Western digits
+  - [x] 3d. `ar/300.txt` 41-column row, `ar/400.txt` 25 rows (pages that exist in `PAGES`, so they hit GRID_INVALID)
+  - [x] 3e. `en/101.txt` intentionally absent (SNAPSHOT_UNAVAILABLE)
+- [x] 4. Tests — `test/mcp.test.ts`
+  - [x] 4a. One test per domain code (R9–R14)
+  - [x] 4b. Success EN + AR: title from PAGES, subpage count, Western digits intact (R16)
+  - [x] 4c. Exact 40/24 boundary accepted, 41/25 rejected (R14)
+  - [x] 4d. Repeatability + fixture bytes unchanged (hash before/after) (R17)
+  - [x] 4e. tools/list advertises exactly one tool (R5)
+  - [x] 4f. End-to-end: spawn `node src/mcp/server.ts --snapshots test/fixtures/snapshots`, initialize → tools/list → tools/call over real stdio (R1–R2)
+  - [x] 4g. Seeded property test (`test/prop.ts` rng): random page/lang never throw, always success or a defined code (R9–R13)
+- [x] 5. Registration + wiring
+  - [x] 5a. `package.json` script `"mcp": "node src/mcp/server.ts"`
+  - [x] 5b. `.kiro/settings/mcp.json` registering the server for Kiro
+- [x] 6. `npm test` green, tasks marked done

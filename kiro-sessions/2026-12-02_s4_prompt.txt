@@ -1,0 +1,21 @@
+You are working in the TELETEXT 666 repo. Follow .kiro/steering (zero runtime deps, Node >=22.18 runs .ts directly, erasable TS only, grid.ts owns layout, node --test). Do NOT run git commands that change state (no commit/push/checkout). Do not install npm packages. Keep it compact.
+
+GOAL (spec-driven): "headless Page Editor + static publish", so the app has a free public URL on GitHub Pages and the teletext-mcp server (src/mcp, already done) has real snapshots to read.
+
+Step 0. The workspace registers our own MCP server in .kiro/settings/mcp.json ("teletext"). If its get_page tool is available to you, call it once for page "200" lang "ar" and once for page "101" lang "en", and mention the results (and whether the tool was available) in your final summary. Do not fake this.
+
+Step 1 - SPEC: .kiro/specs/static-publish/requirements.md (EARS), design.md, tasks.md, in the style of .kiro/specs/feed-editor.
+Requirements:
+- `node src/publish.ts --out <dir> --base <path>` (npm script "publish": "node src/publish.ts"; defaults --out site --base /). It is the headless Page Editor run: for every page in PAGES x {en, ar}, call getPage (live feeds; page 200 goes through the existing compressFeed Page Editor) and render with the existing grid/format code. A failing feed must still produce the existing OFF AIR page, never crash the run.
+- Output layout (base-path aware, works under https://barood-labs.github.io/teletext666/):
+  <out>/index.html (redirect to ./100/), <out>/<num>/index.html (EN viewer), <out>/ar/<num>/index.html (AR viewer),
+  <out>/en/<num>.txt and <out>/ar/<num>.txt (exactly toText output = the teletext-mcp snapshot layout),
+  <out>/sms/en/<num>.txt and <out>/sms/ar/<num>.txt (toSms parts joined with "\n---\n"),
+  <out>/static/crt.css and remote.js copied from public/, <out>/404.html (a P404 teletext-style page linking to ./100/ via base), <out>/manifest.json {generatedAt ISO, base, pages:[{num, titleEn, titleAr, subpagesEn, subpagesAr, offAir booleans}]}.
+- toHtml must accept an optional base (default "/") used for the stylesheet, script, language toggle link; body gets data-base, and public/remote.js navigates using document.body.dataset.base (default "/"). The live server (src/server.ts) behavior must stay identical (base "/").
+- After writing, the publish run validates every .txt snapshot it wrote with the teletext-mcp core (readPage from src/mcp/core.ts with a fs reader) and exits non-zero listing any GRID_INVALID / SNAPSHOT_UNAVAILABLE, so a bad page can never be deployed.
+- `.github/workflows/pages.yml`: triggers push to main, schedule hourly at minute 17, workflow_dispatch. Job 1: checkout, actions/setup-node@v4 node 22, npm test, npm run check. Then: node src/publish.ts --out site --base /teletext666/, actions/configure-pages@v5, actions/upload-pages-artifact@v3 (path site), and deploy job with actions/deploy-pages@v4 (permissions pages: write, id-token: write; environment github-pages; concurrency group pages). No secrets needed.
+- Also a deploy-ready dynamic option for the full server (curl content negotiation and /sms?body=): a Dockerfile (node:22-alpine, copy repo, ENV PORT=7860, EXPOSE 7860, non-root user, CMD node src/server.ts) and .dockerignore, plus DEPLOY.md documenting GitHub Pages (static) and a Hugging Face Docker Space (needs app_port: 7860 front-matter) honestly: what each supports.
+- `site/` must be in .gitignore (build output).
+Step 2 - IMPLEMENT the tasks, with test/publish.test.ts: run publish into a temp dir (os.tmpdir) with fetch stubbed to fail (use globalThis.fetch override + resetCache from src/feeds/fetch.ts) so it is offline/deterministic; assert every expected file exists for every page/lang, txt files equal toText output shape and pass readPage, HTML references the base (e.g. --base /teletext666/ appears in stylesheet href and data-base), manifest is valid JSON with all pages, and that the server's toHtml default output still uses "/static/crt.css". Keep the stub restore in finally.
+Run `npm test` and `npm run check` and fix until green. Then run a real publish once: `node src/publish.ts --out /tmp/tt-site --base /teletext666/` (network is available) and print `ls /tmp/tt-site` and the head of /tmp/tt-site/en/200.txt. Mark tasks done. Final summary: files created, npm test totals, the MCP tool call results from Step 0.

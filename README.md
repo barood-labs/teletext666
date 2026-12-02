@@ -16,6 +16,7 @@ npm start      # server on :6660
 npm test       # unit + property tests (grid limits, no word loss, digits survive bidi)
 npm run check  # render every page EN+AR and verify 40x24
 npm run page -- 400 ar
+npm run mcp    # teletext-mcp: read-only MCP server on stdio (snapshots only)
 ```
 
 ## Page map
