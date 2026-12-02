@@ -5,6 +5,8 @@ import { render, type Lang, type PageSource } from './grid.ts';
 import { toHtml, toSms, toText } from './format.ts';
 import { PAGES, getPage } from './pages/index.ts';
 import { readPage, type ReadResult } from './mcp/core.ts';
+import { setFetchPolicy } from './feeds/fetch.ts';
+import { getOffAirReason } from './pages/live.ts';
 
 export interface PublishOpts { out: string; base: string }
 export interface PublishReport {
@@ -42,6 +44,11 @@ export async function publish(opts: PublishOpts): Promise<PublishReport> {
       const src = await getPage(num, lang); // OFF AIR page on feed failure (R2)
       if (lang === 'en') entry.offAirEn = isOffAir(src);
       else entry.offAirAr = isOffAir(src);
+      // follow-up R18: one stderr line per OFF AIR page so the Actions log explains it
+      if (isOffAir(src)) {
+        const reason = getOffAirReason(lang, num) ?? 'unknown';
+        console.error(`OFF AIR ${num} ${lang}: ${reason}`);
+      }
       const page = render(src);
       entry[`subpages${lang === 'en' ? 'En' : 'Ar'}` as 'subpagesEn' | 'subpagesAr'] = page.subpages.length;
       const dir = lang === 'ar' ? `${out}/ar/${num}` : `${out}/${num}`;
@@ -71,6 +78,10 @@ export async function publish(opts: PublishOpts): Promise<PublishReport> {
 }
 
 if (import.meta.main) {
+  // Follow-up R17: publish runs from CI runners with occasionally flaky egress
+  // (4 s timeouts / transient 429s). Use a longer timeout and retry with a
+  // short backoff — the live server keeps the 4 s / no-retry defaults.
+  setFetchPolicy({ timeout: 10000, retries: 2, backoff: [500, 1500] });
   const args = process.argv.slice(2);
   const flag = (name: string, dflt: string) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : dflt; };
   const report = await publish({ out: flag('--out', 'site'), base: flag('--base', '/') });

@@ -30,13 +30,19 @@ function rowHtml(r: string): string {
 }
 export function toHtml(page: Page, now?: Date, base = '/'): string {
   const slash = base === '/' ? '' : '/';
+  const b = base.endsWith('/') ? base : base + '/';
   const langHref = `${base}${page.lang === 'ar' ? '' : 'ar/'}${page.num}${slash}`;
+  // Static hosting (base !== '/') has no curl content negotiation: point the
+  // reader at the published txt/sms snapshots instead (follow-up R19).
+  const help = base === '/'
+    ? `curl ${'$HOST'}/${page.num}`
+    : `plain text: <a href="${b}${page.lang}/${page.num}.txt">${b}${page.lang}/${page.num}.txt</a> · SMS: <a href="${b}sms/${page.lang}/${page.num}.txt">sms/${page.lang}/${page.num}.txt</a>`;
   const subs = page.subpages.map((_, i) => `<pre class="screen${i ? ' hidden' : ''}" dir="ltr">${rows(page, i, now).map((r, idx) =>
     `<div class="row"${page.rtl && idx > 0 && idx < 23 ? ' dir="rtl"' : ''}>${rowHtml(r) || '&nbsp;'}</div>`).join('')}</pre>`).join('');
   return `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>P${page.num} ${esc(page.title)} · TELETEXT 666</title><link rel="stylesheet" href="${base}static/crt.css"></head>
 <body data-page="${page.num}" data-lang="${page.lang}" data-subs="${page.subpages.length}" data-base="${base}"><main class="tv">${subs}
 <div class="counter" id="counter">P${page.num}</div></main>
-<p class="help">Type a 3-digit page · <a href="${langHref}">${page.lang === 'ar' ? 'English' : 'العربية'}</a> · curl ${'$HOST'}/${page.num}</p>
+<p class="help">Type a 3-digit page · <a href="${langHref}">${page.lang === 'ar' ? 'English' : 'العربية'}</a> · ${help}</p>
 <script src="${base}static/remote.js"></script></body></html>`;
 }

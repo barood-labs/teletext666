@@ -1,0 +1,171 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] List repo and read tasks spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read fetch and publish sources
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect format.ts help paragraph
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read package.json and live pages
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read pages index, static, rest of live
+[tool] Read publish test and mcp core
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read news feed and find fetch call sites
+[tool] Read README, workflow, mcp settings, spec dir
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now I have a complete picture. Let me plan all three tasks:
+
+1. **Feed resilience**: Add `retries` to `cachedFetch` + `FetchPolicy` setter in `fetch.ts`, apply it in `publish.ts`, log OFF AIR to stderr, unit tests in `feeds.test.ts`.
+2. **Static viewer help line**: Make `toHtml` aware of static base (`base !== '/'`), change help paragraph, update test.
+3. **README**: Full rewrite per spec.
+
+Let me also check the existing feeds test and spec files:
+[tool] Read feeds test and requirements spec
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check server routes and cli check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now I'll implement. First, `src/feeds/fetch.ts` — retries, policy setter:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now record the failure reason in `src/pages/live.ts`:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now the help line in `format.ts`:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now `publish.ts` — policy in the CLI run, stderr OFF AIR lines:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now the retries unit tests:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Now extend `test/publish.test.ts` with the help-line and stderr tests:
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run the test suite
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All green. Let me make the reason more useful than a bare `Error` name (include the message when there is one, no URLs leak since we control these messages):
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Recheck tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the spec follow-up sections:
+[tool] Append follow-up section to tasks.md
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Append follow-up requirements
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Check mcp server CLI and DEPLOY doc
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the README:
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run grid check
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the real publish run:
+[tool] Run live publish to /tmp/tt-site2
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Inspect published site output
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All feeds came in live this time (page 300 rendered with Amman weather). Marking the follow-up tasks done:
+[tool] Mark tasks done, final test run
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Done. All three tasks implemented and green.
+
+**Test totals:** 57 tests, 57 pass, 0 fail · `npm run check`: all pages fit 40×24.
+
+**1. Feed resilience (publish run only)**
+- `src/feeds/fetch.ts`: `cachedFetch` gained `retries` (default 0) and a process-wide policy via `setFetchPolicy` / `resetFetchPolicy` / `getFetchPolicy`; per-call opts still win, stale-on-error is preserved.
+- `src/publish.ts` CLI entry sets `{ timeout: 10000, retries: 2, backoff: [500, 1500] }` before rendering, so the live server keeps 4000 ms / 0 retries untouched.
+- `src/pages/live.ts` records each builder's failure reason; publish logs `OFF AIR <page> <lang>: <reason>` (HTTP status, error name, or short message — no URLs) to stderr, once per page/lang.
+- `test/fetch-retries.test.ts`: fail/fail/succeed → success after 3 calls; always-fail → throws after 1+retries; default 0 → 1 call; policy set/reset round-trip.
+
+**2. Static help line**
+- `toHtml` with `base !== '/'` now shows `plain text: <base><lang>/NNN.txt · SMS: <base>sms/<lang>/NNN.txt` as links; with `base '/'` the output still says `curl $HOST/NNN` and is otherwise byte-identical. Tests cover both bases plus trailing-slash normalisation; the 404 replacement still works.
+
+**3. README**
+- New "Live" section with the Pages URL and the three working curl examples (`en/400.txt`, `ar/400.txt`, `sms/en/888.txt`); localhost section keeps the full server (negotiation, `?city=`, `/sms?body=P888`); new sections for teletext-mcp (one tool `get_page`, 6 error codes, `.kiro/settings/mcp.json` registration) and Headless Page Editor / publish (what `npm run publish` writes, hourly workflow, MCP validation gate), with a DEPLOY.md pointer stating plainly the Docker/HF option is not deployed, and the note that static pages use the default city (Amman).
+
+Spec updates: follow-up requirements R17–R20 and tasks F1–F7 (all checked) in `.kiro/specs/static-publish/`.
+
+**Real publish run** (`--out /tmp/tt-site2 --base /teletext666/`): exit 0, 7 pages × 2 langs, all snapshots valid, no OFF AIR lines — page 300 rendered live (WEATHER AMMAN), which supports the transient-runner-egress theory. Manifest reports `offAirEn: false` for all 7 pages.
+[tool] Verify page set and rerun tests
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List registered page numbers
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`npm test` re-run: 57 tests, 57 pass, 0 fail. No pages were added or removed — `PAGES` still registers 100, 101, 200, 300, 400, 666, 888, and the README Page map already lists exactly those seven with matching English and Arabic titles, so no README change was needed. The workspace has no leftover temporary files; the requested publish output remains at `/tmp/tt-site2`.
+EXIT 0
+Wed Dec  2 10:04:22 MST 2026

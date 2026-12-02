@@ -30,3 +30,10 @@ As an operator, I want the full live server deployable as a container, so conten
 - R14: THE SYSTEM SHALL ship a `Dockerfile` (node:22-alpine, copy repo, `ENV PORT=7860`, `EXPOSE 7860`, non-root user, `CMD node src/server.ts`) and a `.dockerignore`.
 - R15: `DEPLOY.md` SHALL document GitHub Pages (static: viewers, txt and sms snapshots, hourly refresh; no curl negotiation, no `/sms?body=`) and a Hugging Face Docker Space (full server, `app_port: 7860` README front-matter) honestly.
 - R16: `site/` SHALL be gitignored (build output).
+
+## Follow-up US6 — publish-run feed resilience, static help line, README
+As the maintainer, I want the CI publish run to survive flaky runner egress and to explain any OFF AIR page in the log, so the hourly site stays live and debuggable.
+- R17: WHEN `node src/publish.ts` runs THE SYSTEM SHALL set a process-wide fetch policy of timeout 10000 ms and 2 retries with backoff 500 ms / 1500 ms via an exported setter in `src/feeds/fetch.ts`; WHEN the live server runs THE SYSTEM SHALL keep the 4000 ms / 0-retry defaults.
+- R18: IF a feed still fails after retries THEN the publish run SHALL log exactly one stderr line `OFF AIR <page> <lang>: <reason>` per page/lang, where reason is the HTTP status or error name, and SHALL NOT print URLs.
+- R19: WHEN `toHtml` renders with `base !== '/'` THE help paragraph SHALL link `<base><lang>/<NNN>.txt` (plain text) and `<base>sms/<lang>/<NNN>.txt` (SMS) instead of the `curl $HOST/NNN` hint; WHEN base is `'/'` THE output SHALL remain unchanged.
+- R20: `README.md` SHALL document the live static URL with working curl examples (`en/400.txt`, `ar/400.txt`, `sms/en/888.txt`), the local full server (content negotiation, `?city=`, `/sms?body=P888`), `npm run mcp` (one tool, six error codes, `.kiro/settings/mcp.json` registration), `npm run publish` + the hourly workflow + the MCP validation gate, and SHALL point to `DEPLOY.md` while stating the Docker/Hugging Face option is not deployed.

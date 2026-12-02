@@ -20,3 +20,13 @@
   - [x] 6a. `test/publish.test.ts` offline publish (fetch stub + resetCache in finally) — files, readPage, base refs, manifest, default toHtml (R1–R9)
   - [x] 6b. `npm test` and `npm run check` green
   - [x] 6c. real publish once; tasks marked done
+
+## Follow-up: publish-run feed resilience + static help line + README
+
+- [x] F1. `src/feeds/fetch.ts`: `FetchOpts.retries` (default 0) + `setFetchPolicy`/`resetFetchPolicy`/`getFetchPolicy` (timeout 10000 ms, retries 2, backoff 500/1500) — live server keeps 4000/0 (R17)
+- [x] F2. `src/publish.ts` CLI entry sets the process-wide policy before rendering; failing feeds log one stderr line `OFF AIR <page> <lang>: <reason>` (HTTP status or error name; no URLs) (R17, R18)
+- [x] F3. `src/pages/live.ts`: page builders record the failure reason per page/lang; publish reads it
+- [x] F4. `src/format.ts`: base !== '/' help line links to `<base><lang>/<NNN>.txt` and `<base>sms/<lang>/<NNN>.txt` instead of `curl $HOST/NNN`; base '/' byte-identical to before (R19)
+- [x] F5. tests: retries (fail,fail,succeed / always-fail / default 0), policy set+reset, help line both bases, OFF AIR stderr line (R17-R19)
+- [x] F6. README: Live section (static URL + working curl examples), teletext-mcp section, publish/workflow section, DEPLOY.md pointer (R20)
+- [x] F7. `npm test`, `npm run check` green; real publish run

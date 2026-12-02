@@ -122,6 +122,48 @@ test('toHtml default base "/" keeps the live server output (R6)', async () => {
   assert.ok(html.includes('href="/static/crt.css"'), 'default stylesheet path unchanged');
   assert.ok(html.includes('data-base="/"'), 'default data-base');
   assert.ok(html.includes('href="/ar/100"'), 'en default toggle /ar/100');
+  assert.ok(html.includes('curl $HOST/100'), 'server help line keeps the curl hint');
+  assert.ok(!html.includes('100.txt'), 'no txt links on the server output');
   const htmlAr = toHtml(render(await getPage(100, 'ar')));
   assert.ok(htmlAr.includes('href="/100"'), 'ar default toggle /100');
+  assert.ok(htmlAr.includes('curl $HOST/100'), 'ar server help line keeps the curl hint');
+});
+
+test('toHtml base !== "/" swaps the curl hint for txt/sms snapshot links (follow-up R19)', async () => {
+  const page = render(await getPage(200, 'en'));
+  const html = toHtml(page, undefined, BASE);
+  assert.ok(!html.includes('curl $HOST'), 'no content negotiation advertised on static hosting');
+  assert.ok(html.includes(`plain text: <a href="${BASE}en/200.txt">${BASE}en/200.txt</a>`), 'plain text snapshot link');
+  assert.ok(html.includes(`<a href="${BASE}sms/en/200.txt">sms/en/200.txt</a>`), 'sms snapshot link');
+  const htmlAr = toHtml(render(await getPage(400, 'ar')), undefined, BASE);
+  assert.ok(htmlAr.includes(`plain text: <a href="${BASE}ar/400.txt">${BASE}ar/400.txt</a>`), 'ar plain text snapshot link');
+  assert.ok(htmlAr.includes(`<a href="${BASE}sms/ar/400.txt">sms/ar/400.txt</a>`), 'ar sms snapshot link');
+});
+
+test('toHtml base "/" and base "/teletext666" normalise trailing slashes in snapshot links', async () => {
+  const page = render(await getPage(100, 'en'));
+  const html = toHtml(page, undefined, '/teletext666');
+  assert.ok(html.includes(`href="/teletext666/en/100.txt"`), 'no double slash when base lacks a trailing slash');
+});
+
+test('publish: OFF AIR pages log one stderr line naming the reason (follow-up R18)', async () => {
+  const orig = globalThis.fetch;
+  globalThis.fetch = (() => Promise.reject(new Error('network down'))) as typeof fetch;
+  resetCache();
+  const lines: string[] = [];
+  const origErr = console.error;
+  console.error = ((...a: unknown[]) => { lines.push(a.join(' ')); }) as typeof console.error;
+  const out = mkdtempSync(join(tmpdir(), 'tt-publish-'));
+  try {
+    await publish({ out, base: BASE });
+    assert.ok(lines.some((l) => /^OFF AIR 300 en: /.test(l)), `en weather reason logged: ${lines.join(' | ')}`);
+    assert.ok(lines.some((l) => /^OFF AIR 300 ar: /.test(l)), 'ar weather reason logged');
+    assert.ok(lines.some((l) => /^OFF AIR 200 en: /.test(l)), 'news reason logged');
+    assert.ok(lines.filter((l) => l.startsWith('OFF AIR')).length >= 8, 'one line per feed page x lang');
+    for (const l of lines) assert.ok(!/https?:\/\//.test(l), `no URLs in log line: ${l}`);
+  } finally {
+    console.error = origErr;
+    globalThis.fetch = orig;
+    resetCache();
+  }
 });
